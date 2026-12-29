@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>2027 Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1017;--panel:#171c27;--panel2:#202737;--line:#2b3445;--muted:#9aa6ba;--text:#f4f6fb;--accent:#8b9cff;--green:#73d6ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#202b48 0,transparent 34%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:22px 15px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:2px}.year{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:20px}
+h1{font-size:32px;line-height:1.05;margin:10px 0 6px;letter-spacing:-1px}.sub{color:var(--muted);margin:0 0 20px}
+.panel{background:linear-gradient(145deg,#1b2230,#151a24);border:1px solid var(--line);border-radius:20px;padding:17px;margin:14px 0;box-shadow:0 12px 30px #0002}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:var(--panel2);border-radius:14px;padding:12px}.stat strong{display:block;font-size:23px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px}
+.progress{height:9px;background:#30394a;border-radius:20px;overflow:hidden;margin-top:14px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:20px;transition:width .2s}
+.monthrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}select{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:12px;font:inherit}
+.daystrip{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px}.day{flex:0 0 auto;min-width:42px;text-align:center;padding:8px 6px;border-radius:12px;background:var(--panel2);border:1px solid transparent;color:var(--muted);font-size:12px}.day b{display:block;color:var(--text);font-size:16px}.day.active{border-color:var(--accent);background:#303b59}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:19px 0 9px}.sectionhead h2{font-size:15px;margin:0}.sectionhead small{color:var(--muted)}
+.habit{display:flex;align-items:center;gap:12px;background:#202737;border:1px solid #2b3547;border-radius:14px;padding:12px;margin:8px 0;min-height:54px}.habit input{appearance:none;width:24px;height:24px;flex:0 0 24px;border:2px solid #65718a;border-radius:8px;margin:0;display:grid;place-items:center}.habit input:checked{background:var(--green);border-color:var(--green)}.habit input:checked:after{content:"✓";color:#102018;font-weight:900;font-size:16px}.habit label{flex:1;cursor:pointer}.habit.done label{color:#aeb9c9;text-decoration:line-through}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:20px}
+button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:11px;font:inherit}button:active{transform:scale(.98)}
+@media(max-width:420px){h1{font-size:29px}.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:20px}}
+
+.reminder-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:12px 0}
+.reminder-grid label{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel2);padding:11px 12px;border-radius:12px;color:var(--text);font-weight:650}
+.reminder-grid input{background:#101622;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+.reminder-btn{width:100%;border:0;border-radius:12px;padding:13px;background:var(--accent);color:#10131b;font-weight:800;font-size:15px}
+.reminder-status{font-size:12px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="eyebrow">YOUR YEAR · YOUR CONSISTENCY</div><div class="year">2027 EDITION</div></div>
+ <h1>Build the year.</h1><p class="sub">Small actions. Honest check-ins. Keep showing up.</p>
+ <section class="panel">
+  <div class="stats">
+   <div class="stat"><strong id="doneCount">0</strong><span>Done today</span></div>
+   <div class="stat"><strong id="totalCount">0</strong><span>Today's habits</span></div>
+   <div class="stat"><strong id="percent">0%</strong><span>Daily progress</span></div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+ </section>
+ <section class="panel">
+  <div class="monthrow"><div><div class="eyebrow">DAILY CHECK-IN</div><strong id="dateLabel">January 1, 2027</strong></div><select id="month"></select></div>
+  <div class="daystrip" id="days"></div>
+  <div id="habits"></div>
+  <p class="note">Church is only counted on Sundays. Leave anything unchecked if it didn't happen — the tracker is information, not a judgment.</p>
+ </section>
+ <section class="panel">
+  <div class="monthrow"><strong>Monthly overview</strong><span class="note" id="monthSummary">0% completed</span></div>
+  <div class="progress"><div id="monthBar"></div></div>
+  <p class="note" style="margin-bottom:0">Your check-ins are saved in this browser on this device. Use the same browser and avoid clearing its site data.</p>
+ </section>
+
+ <section class="panel">
+  <div class="monthrow"><div><div class="eyebrow">MONEY GOAL</div><strong>Weekly savings</strong></div><div style="text-align:right"><strong id="savedTotal" style="font-size:22px">0 lei</strong><div class="note">of 5,200 lei</div></div></div>
+  <div class="progress"><div id="savingBar"></div></div>
+  <p class="note">Tick a week once you've set aside 100 lei. Your total updates automatically.</p>
+  <div id="savingWeeks" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"></div>
+ </section>
+
+
+ <section class="panel">
+  <div class="monthrow">
+   <div><div class="eyebrow">2027 DAILY CHALLENGE</div><strong>Push-up consistency</strong></div>
+   <div style="text-align:right"><strong id="pushupDoneTotal" style="font-size:22px">0/365</strong><div class="note">days checked</div></div>
+  </div>
+  <div class="progress"><div id="pushupYearBar"></div></div>
+  <p class="note">Tick a day when you complete your planned push-up practice. Keep the amount sensible for your training and recovery; a rest day or missed day is okay. No need to make up missed days.</p>
+  <div class="monthrow" style="margin-top:14px"><strong>Choose month</strong><select id="pushupMonth"></select></div>
+  <div id="pushupCalendar" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px"></div>
+  <div class="note" style="display:flex;justify-content:space-between;margin-top:12px"><span id="pushupMonthCount">0 days this month</span><span>Tap a date to check it</span></div>
+ </section>
+
+
+ 
+
+
+ <section class="panel" id="reminderPanel">
+  <h2 style="margin:0 0 6px">🔔 Daily reminders</h2>
+  <p class="sub" style="margin:0 0 14px">Choose when to get a nudge. Notifications work while this tracker is open.</p>
+  <div class="reminder-grid">
+   <label>Start your day <input type="time" id="remindMorning" value="09:30"></label>
+   <label>Training time <input type="time" id="remindTraining" value="10:00"></label>
+   <label>Evening check-in <input type="time" id="remindEvening" value="21:30"></label>
+  </div>
+  <button id="enableReminders" class="reminder-btn" type="button">Enable daily reminders</button>
+  <p id="reminderStatus" class="reminder-status" aria-live="polite">Reminders are off.</p>
+ </section>
+
+ <div class="footer">2027 · Progress, not perfection.</div>
+</main>
+<script>
+const groups=[
+ ["🥊 Boxing & training",["Train / box or do appropriate recovery"]],
+ ["📖 Bible study",["Old Testament reading","New Testament reading","Morning prayer","Before-bed prayer"]],
+ ["✝️ Faith",["Attend church (Sunday)"]],
+ ["🍽️ Eating & hydration",["Balanced meals","Hydrate regularly"]],
+ ["📱 Phone management",["Screen time under 5 hours","Duolingo practice","Play chess"]],
+ ["🌍 Going out",["Go outside","Spend time with people"]],
+ ["😴 Sleep",["Sleep around midnight","Wake around 09:30"]],
+ ["🧠 Personal",["No gooning","Limit sugary drinks / sweets"]]
+];
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const monthSel=document.getElementById("month"),daysEl=document.getElementById("days"),habitsEl=document.getElementById("habits");
+months.forEach((m,i)=>{let o=document.createElement("option");o.value=i;o.textContent=m;monthSel.append(o)});
+let month=0,day=1,store={};
+try{store=JSON.parse(localStorage.getItem("habitTracker2027")||"{}")}catch(e){store={}}
+const key=(m,d,h)=>`${m}-${d}-${h}`;
+function dateDays(m){return new Date(2027,m+1,0).getDate()}
+function isSunday(m,d){return new Date(2027,m,d).getDay()===0}
+function habitList(m,d){return groups.flatMap((g,gi)=>g[1].filter(h=>h!=="Attend church (Sunday)"||isSunday(m,d)).map(h=>({group:g[0],name:h,id:h})))}
+function renderDays(){daysEl.innerHTML="";for(let d=1;d<=dateDays(month);d++){let b=document.createElement("button");b.className="day"+(d===day?" active":"");b.innerHTML=`${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(2027,month,d).getDay()]}<b>${d}</b>`;b.onclick=()=>{day=d;render()};daysEl.append(b)}}
+function renderHabits(){habitsEl.innerHTML="";let last="";habitList(month,day).forEach(h=>{if(h.group!==last){let sh=document.createElement("div");sh.className="sectionhead";sh.innerHTML=`<h2>${h.group}</h2>`;habitsEl.append(sh);last=h.group}let row=document.createElement("div");row.className="habit"+(store[key(month,day,h.id)]?" done":"");let cb=document.createElement("input");cb.type="checkbox";cb.checked=!!store[key(month,day,h.id)];cb.id="h"+groups.flatMap(g=>g[1]).indexOf(h.id);cb.onchange=()=>{store[key(month,day,h.id)]=cb.checked;localStorage.setItem("habitTracker2027",JSON.stringify(store));render()};let lab=document.createElement("label");lab.htmlFor=cb.id;lab.textContent=h.name;row.append(cb,lab);habitsEl.append(row)})}
+function renderStats(){let list=habitList(month,day),done=list.filter(h=>store[key(month,day,h.id)]).length,pct=list.length?Math.round(done/list.length*100):0;document.getElementById("doneCount").textContent=done;document.getElementById("totalCount").textContent=list.length;document.getElementById("percent").textContent=pct+"%";document.getElementById("bar").style.width=pct+"%";let all=0,checked=0;for(let d=1;d<=dateDays(month);d++)habitList(month,d).forEach(h=>{all++;if(store[key(month,d,h.id)])checked++});let mp=all?Math.round(checked/all*100):0;document.getElementById("monthSummary").textContent=`${mp}% completed · ${checked}/${all}`;document.getElementById("monthBar").style.width=mp+"%";document.getElementById("dateLabel").textContent=`${months[month]} ${day}, 2027`}
+function render(){monthSel.value=month;renderDays();renderHabits();renderStats()}
+
+const savingsKey = "habitTracker2027Savings";
+let savedWeeks = {};
+try { savedWeeks = JSON.parse(localStorage.getItem(savingsKey) || "{}"); } catch(e) { savedWeeks = {}; }
+function renderSavings(){
+ const wrap=document.getElementById("savingWeeks");
+ wrap.innerHTML="";
+ for(let w=1;w<=52;w++){
+   const start=new Date(2027,0,1+(w-1)*7);
+   const end=new Date(2027,0,Math.min(365,w*7));
+   const checked=!!savedWeeks[w];
+   const item=document.createElement("label");
+   item.style.cssText="display:flex;align-items:center;gap:8px;padding:10px;background:#202737;border:1px solid #2b3547;border-radius:12px;font-size:13px;cursor:pointer";
+   const cb=document.createElement("input");
+   cb.type="checkbox";cb.checked=checked;cb.style.cssText="width:19px;height:19px;accent-color:#73d6ad;flex:0 0 auto";
+   const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+   const txt=document.createElement("span");
+   txt.innerHTML=`<strong>Week ${w}</strong><br><span style="color:#9aa6ba;font-size:11px">${fmt(start)} – ${fmt(end)}</span>`;
+   cb.onchange=()=>{savedWeeks[w]=cb.checked;localStorage.setItem(savingsKey,JSON.stringify(savedWeeks));renderSavings()};
+   item.append(cb,txt);wrap.append(item);
+ }
+ const count=Object.values(savedWeeks).filter(Boolean).length;
+ document.getElementById("savedTotal").textContent=(count*100).toLocaleString("en-GB")+" lei";
+ document.getElementById("savingBar").style.width=(count/52*100)+"%";
+}
+
+const pushupKey = "habitTracker2027PushupCalendar";
+let pushupChecks = {};
+try { pushupChecks = JSON.parse(localStorage.getItem(pushupKey) || "{}"); } catch(e) { pushupChecks = {}; }
+const puMonth = document.getElementById("pushupMonth");
+months.forEach((m,i)=>{const o=document.createElement("option");o.value=i;o.textContent=m;puMonth.append(o)});
+let puSelectedMonth = 0;
+function renderPushupCalendar(){
+ const wrap=document.getElementById("pushupCalendar");
+ wrap.innerHTML="";
+ const countDays=new Date(2027,puSelectedMonth+1,0).getDate();
+ const offset=(new Date(2027,puSelectedMonth,1).getDay()+6)%7;
+ ["M","T","W","T","F","S","S"].forEach(x=>{const el=document.createElement("div");el.textContent=x;el.style.cssText="text-align:center;color:#9aa6ba;font-size:11px;padding:3px";wrap.append(el)});
+ for(let i=0;i<offset;i++){const blank=document.createElement("div");wrap.append(blank)}
+ let monthDone=0;
+ for(let d=1;d<=countDays;d++){
+   const k=`${puSelectedMonth}-${d}`;
+   const checked=!!pushupChecks[k];
+   if(checked)monthDone++;
+   const btn=document.createElement("button");
+   btn.type="button";btn.textContent=d;
+   btn.setAttribute("aria-label",`${months[puSelectedMonth]} ${d}${checked?", completed":""}`);
+   btn.style.cssText=`min-width:0;aspect-ratio:1/1;padding:0;border-radius:11px;font-size:13px;background:${checked?"#285944":"#202737"};border:1px solid ${checked?"#73d6ad":"#2b3547"};color:${checked?"#dffff0":"#f4f6fb"}`;
+   btn.onclick=()=>{pushupChecks[k]=!pushupChecks[k];localStorage.setItem(pushupKey,JSON.stringify(pushupChecks));renderPushupCalendar()};
+   wrap.append(btn);
+ }
+ const total=Object.values(pushupChecks).filter(Boolean).length;
+ document.getElementById("pushupDoneTotal").textContent=`${total}/365`;
+ document.getElementById("pushupYearBar").style.width=(total/365*100)+"%";
+ document.getElementById("pushupMonthCount").textContent=`${monthDone} days this month`;
+}
+puMonth.onchange=()=>{puSelectedMonth=Number(puMonth.value);renderPushupCalendar()};
+
+monthSel.onchange=()=>{month=Number(monthSel.value);day=1;render()};render();renderSavings();renderPushupCalendar();
+
+// Browser reminders run only while this page remains open.
+const reminderTimes = [
+ ["remindMorning","Morning reminder","Start your day: prayer, Bible study, and daily habits."],
+ ["remindTraining","Training reminder","Time for your planned training or appropriate recovery."],
+ ["remindEvening","Evening check-in","Review today's habits and get ready for sleep."]
+];
+const reminderStatus=document.getElementById("reminderStatus");
+const reminderButton=document.getElementById("enableReminders");
+let remindersEnabled=localStorage.getItem("habitTracker2027Reminders")==="on";
+let lastReminderDay={};
+try{lastReminderDay=JSON.parse(localStorage.getItem("habitTracker2027ReminderFired")||"{}")}catch(e){lastReminderDay={}}
+function updateReminderStatus(){
+ reminderStatus.textContent=remindersEnabled?"Reminders enabled. Keep this tracker open for notifications.":"Reminders are off.";
+ reminderButton.textContent=remindersEnabled?"Turn reminders off":"Enable daily reminders";
+}
+reminderButton.addEventListener("click",async()=>{
+ if(remindersEnabled){remindersEnabled=false;localStorage.setItem("habitTracker2027Reminders","off");updateReminderStatus();return;}
+ if(!("Notification" in window)){reminderStatus.textContent="This browser does not support notifications.";return;}
+ const permission=await Notification.requestPermission();
+ if(permission!=="granted"){reminderStatus.textContent="Notifications not allowed. Check browser site settings.";return;}
+ remindersEnabled=true;localStorage.setItem("habitTracker2027Reminders","on");updateReminderStatus();
+ new Notification("2027 Tracker reminders are on",{body:"Your daily reminders are enabled."});
+});
+reminderTimes.forEach(([id])=>{
+ const el=document.getElementById(id),saved=localStorage.getItem("habitTracker2027_"+id);
+ if(saved)el.value=saved;
+ el.addEventListener("change",()=>localStorage.setItem("habitTracker2027_"+id,el.value));
+});
+function checkDailyReminders(){
+ if(!remindersEnabled||!("Notification" in window)||Notification.permission!=="granted")return;
+ const now=new Date(),hhmm=now.toTimeString().slice(0,5),dayKey=now.getFullYear()+"-"+now.getMonth()+"-"+now.getDate();
+ reminderTimes.forEach(([id,title,body])=>{
+  if(document.getElementById(id).value===hhmm&&lastReminderDay[id]!==dayKey){
+   new Notification(title,{body,tag:"tracker-"+id});lastReminderDay[id]=dayKey;
+   localStorage.setItem("habitTracker2027ReminderFired",JSON.stringify(lastReminderDay));
+  }
+ });
+}
+updateReminderStatus();
+setInterval(checkDailyReminders,15000);
+
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(err => {
+      console.warn("Service worker registration failed:", err);
+    });
+  });
+}
+
+</script>
+</body></html>
